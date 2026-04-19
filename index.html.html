@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0D1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Fleet Tracker</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Sarabun',sans-serif;background:#0D1117;color:#E6EDF3;display:flex;flex-direction:column}
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#0D1117;--s1:#161B22;--s2:#21262D;--s3:#30363D;
+  --b1:#1F6FEB;--b2:#388BFD;--g1:#3FB950;--o1:#D29922;
+  --r1:#F85149;--c1:#39C5CF;
+  --t1:#E6EDF3;--t2:#8B949E;--t3:#484F58;
+  --mono:'JetBrains Mono',monospace;
+  --sb:env(safe-area-inset-bottom,0px)
+}
+.hdr{padding:12px 16px 10px;background:var(--s1);border-bottom:1px solid var(--s3);flex-shrink:0}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.logo{display:flex;align-items:center;gap:9px}
+.logo-ico{width:34px;height:34px;border-radius:9px;background:var(--b1);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.logo-nm{font-size:16px;font-weight:600}
+.logo-sb{font-size:10px;color:var(--t3);font-family:var(--mono)}
+.who{display:inline-flex;align-items:center;gap:5px;background:var(--s2);border:1px solid var(--s3);border-radius:20px;padding:4px 10px;max-width:100%;overflow:hidden}
+.who-dot{width:6px;height:6px;border-radius:50%;background:var(--g1);flex-shrink:0}
+.who-t{font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{display:flex;background:var(--s1);border-bottom:1px solid var(--s3);overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.nav::-webkit-scrollbar{display:none}
+.nt{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 14px;cursor:pointer;flex-shrink:0;border-bottom:2px solid transparent;color:var(--t3);font-size:10px;font-weight:500;background:none;border-top:none;border-left:none;border-right:none;font-family:'Sarabun',sans-serif;transition:.15s;white-space:nowrap}
+.nt .ni{font-size:16px}
+.nt.on{color:var(--t1);border-bottom-color:var(--b2)}
+.ct{flex:1;overflow-y:auto;padding:14px 14px calc(14px + var(--sb));-webkit-overflow-scrolling:touch}
+.card{background:var(--s1);border:1px solid var(--s3);border-radius:14px;overflow:hidden;margin-bottom:10px}
+.chd{padding:11px 13px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--s3)}
+.cico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.cnm{font-size:13px;font-weight:600;color:var(--t1)}
+.cds{font-size:10px;color:var(--t3);margin-top:1px}
+.cbd{padding:13px}
+.lbl{font-size:10px;color:var(--t3);display:block;margin-bottom:4px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.7px}
+.fr{margin-bottom:11px}
+.inp{width:100%;background:var(--s2);border:1px solid var(--s3);border-radius:9px;padding:10px 13px;color:var(--t1);font-family:'Sarabun',sans-serif;font-size:14px;outline:none;transition:border-color .15s}
+.inp:focus{border-color:var(--b2)}
+.inpn{width:100%;background:var(--s2);border:1px solid var(--s3);border-radius:9px;padding:10px 36px 10px 13px;color:var(--t1);font-family:var(--mono);font-size:19px;font-weight:500;text-align:center;outline:none;transition:border-color .15s}
+.inpn:focus{border-color:var(--b2)}
+.iwr{position:relative}
+.iu{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--t3);font-family:var(--mono);pointer-events:none}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:11px}
+.sel{width:100%;background:var(--s2);border:1px solid var(--s3);border-radius:9px;padding:10px 13px;color:var(--t1);font-family:'Sarabun',sans-serif;font-size:14px;outline:none;appearance:none}
+.ta{width:100%;background:var(--s2);border:1px solid var(--s3);border-radius:9px;padding:10px 13px;color:var(--t2);font-family:'Sarabun',sans-serif;font-size:13px;resize:none;outline:none;height:52px}
+.sbtn{width:100%;border:none;border-radius:10px;padding:13px;color:#fff;font-family:'Sarabun',sans-serif;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:.15s;margin-top:4px}
+.sbtn:active{opacity:.85;transform:scale(.98)}
+.sbtn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.cbtn{background:var(--s2);border:1px solid var(--s3);border-radius:9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;font-family:'Sarabun',sans-serif;color:var(--t2);width:100%;transition:.15s}
+.cbtn .ci{font-size:20px}
+.cbtn .ct2{font-size:10px;font-weight:500;color:inherit;line-height:1.3;text-align:center}
+.cbtn.sel-b{border-color:var(--b2);background:rgba(56,139,253,.15);color:var(--b2)}
+.cbtn.sel-g{border-color:var(--g1);background:rgba(63,185,80,.15);color:var(--g1)}
+.cpbtn{background:var(--s2);border:1px solid var(--s3);border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:7px;padding:9px 10px;font-family:'Sarabun',sans-serif;color:var(--t2);width:100%;transition:.15s;text-align:left}
+.cpbtn .ci{font-size:14px;flex-shrink:0}
+.cpbtn .ct2{font-size:11px;font-weight:500;color:inherit;line-height:1.3}
+.cpbtn.sel-c{border-color:var(--c1);background:rgba(57,197,207,.15);color:var(--c1)}
+.pbox{background:var(--s2);border:1px dashed var(--s3);border-radius:9px;padding:14px;text-align:center;cursor:pointer;transition:.15s;margin-bottom:11px}
+.pbox.snap{background:rgba(63,185,80,.1);border-color:var(--g1);border-style:solid}
+.pbox.err{background:rgba(248,81,73,.1);border-color:var(--r1)}
+.tst{display:none;margin-bottom:10px;border-radius:9px;padding:9px 13px;font-size:12px;font-weight:500;text-align:center}
+.tst.ok{display:block;background:rgba(63,185,80,.15);border:1px solid var(--g1);color:var(--g1)}
+.tst.er{display:block;background:rgba(248,81,73,.15);border:1px solid var(--r1);color:var(--r1)}
+.divl{height:1px;background:var(--s3);margin:10px 0}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sc{background:var(--s2);border-radius:9px;padding:10px 12px}
+.sn{font-size:22px;font-weight:600;font-family:var(--mono)}
+.sl{font-size:10px;color:var(--t3);margin-top:2px}
+.frow{display:flex;gap:5px;margin-bottom:10px}
+.fb{flex:1;background:var(--s2);border:1px solid var(--s3);border-radius:7px;padding:5px 4px;font-size:10px;font-family:'Sarabun',sans-serif;color:var(--t3);cursor:pointer;text-align:center;transition:.12s}
+.fb.on{background:rgba(56,139,253,.2);border-color:var(--b2);color:var(--b2);font-weight:500}
+.rrow{background:var(--s1);border:1px solid var(--s3);border-radius:10px;padding:10px 12px;margin-bottom:7px;cursor:pointer}
+.rrt{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.rrn{font-size:12px;font-weight:600;color:var(--t1)}
+.rrd{font-size:10px;color:var(--t3);margin-top:1px}
+.dots{display:flex;gap:4px;margin-top:4px}
+.dot{width:22px;height:5px;border-radius:3px}
+.d-ok{background:var(--g1)}.d-miss{background:var(--s3)}
+.rdtl{display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--s3)}
+.rdtl.open{display:block}
+.rst{display:flex;align-items:center;gap:6px;padding:3px 0}
+.ri{font-size:12px;width:16px;text-align:center;flex-shrink:0}
+.rn2{font-size:11px;color:var(--t2);flex:1}
+.rt2{font-size:10px;font-family:var(--mono);color:var(--t3)}
+.rm{font-size:10px;color:var(--r1)}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+.mc{background:var(--s2);border-radius:9px;padding:9px 11px}
+.mn{font-size:17px;font-weight:600;font-family:var(--mono)}
+.ml{font-size:10px;color:var(--t3);margin-top:1px}
+.mrow{background:var(--s1);border:1px solid var(--s3);border-radius:10px;padding:9px 11px;margin-bottom:6px}
+.mrn{font-size:11px;font-weight:600;color:var(--t1);margin-bottom:5px}
+.mvs{display:flex;gap:10px;flex-wrap:wrap}
+.mv{font-size:11px;color:var(--t2)}
+.mvl{font-size:9px;color:var(--t3);margin-top:1px}
+.errp{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;color:var(--t2);padding:40px;text-align:center}
+.setup-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:24px;gap:16px}
+.setup-card{background:var(--s1);border:1px solid var(--s3);border-radius:14px;padding:20px;width:100%;max-width:320px}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- จะ render ด้วย JS -->
+</div>
+
+<script>
+// ================================================================
+// CONFIG — เปลี่ยน URL ตรงนี้หลัง Deploy Apps Script
+// ================================================================
+var GAS_URL = 'https://script.google.com/macros/s/AKfycbwFrVjCV-iy_FBqcU8VKBhZtznQzj7R8fG6WdUlYVd5t51MzaI2S0NamnHB3DV-D5nT/exec';
+
+// ================================================================
+// STATE — เก็บใน localStorage ไม่ต้อง login ซ้ำ
+// ================================================================
+var state = {
+  token: localStorage.getItem('ft_token') || '',
+  profile: JSON.parse(localStorage.getItem('ft_profile') || 'null'),
+  cfg: JSON.parse(localStorage.getItem('ft_cfg') || 'null'),
+  tab: 'mile',
+  photoTaken: false,
+  selCP: null, selVT: null, selFuel: null
+};
+
+var app = document.getElementById('app');
+
+// ================================================================
+// BOOT — ถ้ามี token ใน localStorage ข้ามหน้า login ได้เลย
+// ================================================================
+window.addEventListener('DOMContentLoaded', function() {
+  // รับ token จาก URL ก่อน (ถ้ามี)
+  var urlToken = new URLSearchParams(location.search).get('token');
+  if (urlToken) {
+    state.token = urlToken;
+    localStorage.setItem('ft_token', urlToken);
+    // เอา token ออกจาก URL bar (ไม่ให้คนอื่นเห็น)
+    history.replaceState({}, '', location.pathname);
+  }
+
+  if (state.token && state.profile && state.cfg) {
+    // มีข้อมูลใน cache → โหลดทันที ไม่ต้อง fetch
+    renderApp();
+  } else if (state.token) {
+    // มี token แต่ไม่มี cache → fetch ครั้งเดียว
+    fetchProfile();
+  } else {
+    // ไม่มี token → หน้ากรอก token
+    renderTokenInput();
+  }
+});
+
+// ================================================================
+// FETCH PROFILE (ครั้งแรกหรือหลัง clear cache)
+// ================================================================
+function fetchProfile() {
+  app.innerHTML = '<div class="errp"><div style="font-size:32px">⏳</div><div style="color:var(--t1);font-size:14px;font-weight:600">กำลังโหลดโปรไฟล์...</div><div style="font-size:12px">ครั้งแรกอาจใช้เวลา 5-10 วิ</div></div>';
+  apiPost({ action: 'getConfig', token: state.token })
+    .then(function(res) {
+      if (!res.ok) { localStorage.removeItem('ft_token'); renderTokenInput('Token ไม่ถูกต้อง กรุณาลองใหม่'); return; }
+      state.profile = { role: res.role, name: res.name, distributor: res.distributor, routeCode: res.routeCode };
+      state.cfg = res.config;
+      localStorage.setItem('ft_profile', JSON.stringify(state.profile));
+      localStorage.setItem('ft_cfg', JSON.stringify(state.cfg));
+      renderApp();
+    })
+    .catch(function(e) {
+      app.innerHTML = '<div class="errp"><div style="font-size:32px">❌</div><div style="color:var(--t1);font-size:14px;font-weight:600">เชื่อมต่อไม่ได้</div><div style="font-size:12px">'+e.message+'</div><button onclick="fetchProfile()" style="margin-top:8px;background:var(--b1);color:#fff;border:none;border-radius:8px;padding:10px 20px;font-size:13px;cursor:pointer">ลองใหม่</button></div>';
+    });
+}
+
+// ================================================================
+// RENDER TOKEN INPUT (กรณีไม่มี token)
+// ================================================================
+function renderTokenInput(errMsg) {
+  app.innerHTML =
+    '<div class="setup-screen">' +
+    '<div style="font-size:40px">🚚</div>' +
+    '<div style="font-size:18px;font-weight:600;color:var(--t1)">Fleet Tracker</div>' +
+    '<div class="setup-card">' +
+    '<div class="lbl" style="margin-bottom:8px">กรอก Token ของคุณ</div>' +
+    (errMsg ? '<div style="color:var(--r1);font-size:12px;margin-bottom:8px">'+errMsg+'</div>' : '') +
+    '<input type="text" id="tokenInp" class="inp" placeholder="เช่น DISTA_RT001" style="margin-bottom:12px;text-transform:uppercase;font-family:var(--mono);letter-spacing:1px">' +
+    '<button onclick="doTokenLogin()" class="sbtn" style="background:var(--b1)">เข้าสู่ระบบ</button>' +
+    '<div style="font-size:11px;color:var(--t3);text-align:center;margin-top:12px">Token ได้รับจากหัวหน้างาน</div>' +
+    '</div></div>';
+  setTimeout(function(){ var el=document.getElementById('tokenInp'); if(el) el.focus(); }, 100);
+}
+
+function doTokenLogin() {
+  var t = (document.getElementById('tokenInp').value || '').trim().toUpperCase();
+  if (!t) return;
+  state.token = t;
+  state.profile = null;
+  state.cfg = null;
+  localStorage.setItem('ft_token', t);
+  fetchProfile();
+}
+
+// ================================================================
+// RENDER APP
+// ================================================================
+function renderApp() {
+  var isSup = state.profile.role === 'supervisor';
+  app.innerHTML =
+    '<div class="hdr">' +
+      '<div class="hdr-top">' +
+        '<div class="logo"><div class="logo-ico">🚚</div>' +
+        '<div><div class="logo-nm">Fleet Tracker</div><div class="logo-sb">ระบบบันทึกภาคสนาม</div></div></div>' +
+        '<button onclick="doLogout()" style="background:none;border:none;color:var(--t3);cursor:pointer;font-size:20px;padding:4px" title="ออกจากระบบ">⚙️</button>' +
+      '</div>' +
+      '<div class="who"><div class="who-dot"></div>' +
+      '<div class="who-t">'+state.profile.name+' · '+state.profile.distributor+(state.profile.routeCode?' · '+state.profile.routeCode:'')+'</div></div>' +
+    '</div>' +
+    '<div class="nav" id="navBar">' +
+      (isSup
+        ? mkT('daily','📅','รายวัน') + mkT('monthly','📆','รายเดือน')
+        : mkT('mile','🔢','ไมล์') + mkT('veh','🚗','รถ') + mkT('fuel','⛽','น้ำมัน') + mkT('fix','🔧','ซ่อม')
+      ) +
+    '</div>' +
+    '<div class="ct" id="ct"></div>';
+
+  showTab(isSup ? 'daily' : 'mile');
+}
+
+function mkT(id, ico, lbl) {
+  return '<button class="nt" id="tab-'+id+'" onclick="showTab(\''+id+'\')" ><span class="ni">'+ico+'</span>'+lbl+'</button>';
+}
+
+function doLogout() {
+  if (!confirm('ออกจากระบบ?')) return;
+  localStorage.clear();
+  location.reload();
+}
+
+// ================================================================
+// TAB SWITCHING
+// ================================================================
+function showTab(t) {
+  state.tab = t;
+  state.photoTaken = false; state.selCP = null; state.selVT = null; state.selFuel = null;
+  document.querySelectorAll('.nt').forEach(function(b){ b.classList.remove('on'); });
+  var tb = document.getElementById('tab-'+t);
+  if (tb) tb.classList.add('on');
+  var ct = document.getElementById('ct');
+  if (t==='mile')    { ct.innerHTML = buildMile();    bindMile(); }
+  if (t==='veh')     { ct.innerHTML = buildVeh();     bindVeh(); }
+  if (t==='fuel')    { ct.innerHTML = buildFuel();    bindFuel(); }
+  if (t==='fix')     { ct.innerHTML = buildFix(); }
+  if (t==='daily')   { ct.innerHTML = ldg(); loadDaily(); }
+  if (t==='monthly') { ct.innerHTML = ldg(); loadMonthly(); }
+}
+function ldg() { return '<div style="text-align:center;padding:40px;color:var(--t3)">กำลังโหลด...</div>'; }
+
+// ================================================================
+// MILE
+// ================================================================
+function buildMile() {
+  return '<div id="toast" class="tst"></div>' +
+  '<div class="card"><div class="chd">' +
+  '<div class="cico" style="background:rgba(31,111,235,.2)">🔢</div>' +
+  '<div><div class="cnm">บันทึกเลขไมล์</div><div class="cds">ถ่ายรูป + ข้อมูลประกอบ</div></div>' +
+  '</div><div class="cbd">' +
+  '<div class="fr"><label class="lbl">📷 รูปเลขไมล์ <span style="color:var(--r1);font-size:9px">* บังคับ</span></label>' +
+  '<div class="pbox" id="pbox">' +
+  '<div style="font-size:22px" id="pIco">📷</div>' +
+  '<div style="font-size:11px;color:var(--t3);margin-top:3px" id="pTxt">แตะเพื่อถ่ายรูปหน้าจอรถ</div>' +
+  '<div style="font-size:10px;color:var(--r1);font-weight:500;margin-top:2px" id="pNote">จำเป็นต้องถ่ายรูปก่อนบันทึก</div>' +
+  '</div></div>' +
+  '<div class="fr"><label class="lbl">เลขไมล์ปัจจุบัน</label>' +
+  '<div class="iwr"><input type="number" class="inpn" id="mOdo" inputmode="numeric" placeholder="0"><span class="iu">km</span></div></div>' +
+  '<div class="fr"><label class="lbl">พื้นที่ปฏิบัติงาน</label>' +
+  '<input type="text" class="inp" id="mArea" placeholder="เช่น บางนา, มีนบุรี"></div>' +
+  '<div class="fr"><label class="lbl">จุดเช็คพอยท์ <span style="color:var(--t3);font-size:9px;text-transform:none;letter-spacing:0">(บันทึกพิกัดอัตโนมัติ)</span></label>' +
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">' +
+  '<button class="cpbtn" data-v="ออกจากที่พัก"><span class="ci">🏠</span><span class="ct2">ออกจากที่พัก</span></button>' +
+  '<button class="cpbtn" data-v="สถานที่ประชุม"><span class="ci">🏢</span><span class="ct2">สถานที่ประชุม</span></button>' +
+  '<button class="cpbtn" data-v="ร้านแรก"><span class="ci">🏪</span><span class="ct2">ร้านแรก</span></button>' +
+  '<button class="cpbtn" data-v="ร้านสุดท้าย"><span class="ci">🏪</span><span class="ct2">ร้านสุดท้าย</span></button>' +
+  '</div>' +
+  '<button class="cpbtn" data-v="กลับถึงที่พัก" style="width:100%"><span class="ci">🏠</span><span class="ct2">กลับถึงที่พัก</span></button>' +
+  '</div>' +
+  '<div class="fr"><label class="lbl">หมายเหตุ</label><textarea class="ta" id="mNote" placeholder="(ไม่บังคับ)"></textarea></div>' +
+  '<button class="sbtn" style="background:var(--b1)" id="mSave">🔢 บันทึกเลขไมล์</button>' +
+  '</div></div>';
+}
+function bindMile() {
+  document.getElementById('pbox').onclick = function() {
+    state.photoTaken = !state.photoTaken;
+    var box=document.getElementById('pbox'),ico=document.getElementById('pIco'),
+        txt=document.getElementById('pTxt'),note=document.getElementById('pNote');
+    if (state.photoTaken) {
+      box.className='pbox snap'; ico.textContent='✅';
+      txt.textContent='ถ่ายรูปแล้ว · แตะเพื่อถ่ายใหม่';
+      note.style.color='var(--g1)'; note.textContent='รูปพร้อมแล้ว';
+    } else {
+      box.className='pbox'; ico.textContent='📷';
+      txt.textContent='แตะเพื่อถ่ายรูปหน้าจอรถ';
+      note.style.color='var(--r1)'; note.textContent='จำเป็นต้องถ่ายรูปก่อนบันทึก';
+    }
+  };
+  document.querySelectorAll('.cpbtn').forEach(function(b) {
+    b.onclick = function() {
+      document.querySelectorAll('.cpbtn').forEach(function(x){ x.classList.remove('sel-c'); });
+      if (state.selCP === b.dataset.v) { state.selCP=null; return; }
+      state.selCP = b.dataset.v; b.classList.add('sel-c');
+    };
+  });
+  document.getElementById('mSave').onclick = async function() {
+    if (!state.photoTaken) {
+      var bx=document.getElementById('pbox'); bx.classList.add('err');
+      setTimeout(function(){ bx.classList.remove('err'); }, 1500); return;
+    }
+    var odo = parseFloat(document.getElementById('mOdo').value);
+    if (!odo) { toast('กรุณาใส่เลขไมล์','er'); return; }
+    var lat='',lng='';
+    if (navigator.geolocation) {
+      try {
+        var pos = await new Promise(function(res,rej){ navigator.geolocation.getCurrentPosition(res,rej,{timeout:4000}); });
+        lat=pos.coords.latitude.toFixed(6); lng=pos.coords.longitude.toFixed(6);
+      } catch(e){}
+    }
+    await doSave('mileage',{odometer:odo,area:g('mArea'),checkpoint:state.selCP||'',lat:lat,lng:lng,note:g('mNote')});
+  };
+}
+
+// ================================================================
+// VEHICLE
+// ================================================================
+function buildVeh() {
+  return '<div id="toast" class="tst"></div>' +
+  '<div class="card"><div class="chd">' +
+  '<div class="cico" style="background:rgba(31,111,235,.2)">🚗</div>' +
+  '<div><div class="cnm">ประเภทรถ</div><div class="cds">เลือก + ใส่เลขทะเบียน</div></div>' +
+  '</div><div class="cbd">' +
+  '<div class="fr"><label class="lbl">เลือกประเภทรถ</label>' +
+  '<div class="g3">' +
+  '<button class="cbtn vtbtn" data-v="มอเตอร์ไซค์"><span class="ci">🏍️</span><span class="ct2">มอเตอร์ไซค์</span></button>' +
+  '<button class="cbtn vtbtn" data-v="กระบะ"><span class="ci">🛻</span><span class="ct2">กระบะ</span></button>' +
+  '<button class="cbtn vtbtn" data-v="รถยนต์"><span class="ci">🚗</span><span class="ct2">รถยนต์</span></button>' +
+  '</div></div>' +
+  '<div class="fr"><label class="lbl">เลขทะเบียน</label>' +
+  '<input type="text" class="inp" id="vPlate" placeholder="กข 1234" style="font-family:var(--mono);letter-spacing:2px;font-size:15px"></div>' +
+  '<div class="fr"><label class="lbl">หมายเหตุ</label><textarea class="ta" id="vNote" placeholder="(ไม่บังคับ)"></textarea></div>' +
+  '<button class="sbtn" style="background:var(--b1)" id="vSave">🚗 บันทึกประเภทรถ</button>' +
+  '</div></div>';
+}
+function bindVeh() {
+  document.querySelectorAll('.vtbtn').forEach(function(b) {
+    b.onclick = function() {
+      document.querySelectorAll('.vtbtn').forEach(function(x){ x.classList.remove('sel-b'); });
+      state.selVT = b.dataset.v; b.classList.add('sel-b');
+    };
+  });
+  document.getElementById('vSave').onclick = async function() {
+    if (!state.selVT) { toast('กรุณาเลือกประเภทรถ','er'); return; }
+    await doSave('vehicle',{vehicleType:state.selVT,plate:g('vPlate'),note:g('vNote')});
+  };
+}
+
+// ================================================================
+// FUEL
+// ================================================================
+function buildFuel() {
+  return '<div id="toast" class="tst"></div>' +
+  '<div class="card"><div class="chd">' +
+  '<div class="cico" style="background:rgba(63,185,80,.2)">⛽</div>' +
+  '<div><div class="cnm">บันทึกค่าน้ำมัน</div><div class="cds">ประเภท + ปริมาณ + ค่าใช้จ่าย</div></div>' +
+  '</div><div class="cbd">' +
+  '<div class="fr"><label class="lbl">ประเภทน้ำมัน</label>' +
+  '<div class="g2">' +
+  '<button class="cbtn fbtn" data-v="เบนซิน"><span class="ci">🟢</span><span class="ct2">เบนซิน</span></button>' +
+  '<button class="cbtn fbtn" data-v="ดีเซล"><span class="ci">🟡</span><span class="ct2">ดีเซล</span></button>' +
+  '</div></div><div class="divl"></div>' +
+  '<div class="g3">' +
+  '<div><label class="lbl">จำนวน</label><div class="iwr"><input type="number" class="inpn" id="fLit" value="0" inputmode="decimal" step="0.1" style="font-size:16px;padding:9px 28px 9px 8px"><span class="iu">ลิตร</span></div></div>' +
+  '<div><label class="lbl">ราคา/ลิตร</label><div class="iwr"><input type="number" class="inpn" id="fPrice" value="0" inputmode="decimal" style="font-size:16px;padding:9px 16px 9px 8px"><span class="iu">฿</span></div></div>' +
+  '<div><label class="lbl">รวม</label><div class="iwr"><input type="number" class="inpn" id="fTotal" value="0" readonly style="font-size:16px;padding:9px 16px 9px 8px;border-color:var(--g1);color:var(--g1)"><span class="iu" style="color:var(--g1)">฿</span></div></div>' +
+  '</div>' +
+  '<div class="fr"><label class="lbl">หมายเหตุ</label><textarea class="ta" id="fNote" placeholder="(ไม่บังคับ)"></textarea></div>' +
+  '<button class="sbtn" style="background:#1a6b2a" id="fSave">⛽ บันทึกค่าน้ำมัน</button>' +
+  '</div></div>';
+}
+function bindFuel() {
+  document.querySelectorAll('.fbtn').forEach(function(b) {
+    b.onclick = function() {
+      document.querySelectorAll('.fbtn').forEach(function(x){ x.classList.remove('sel-g'); });
+      state.selFuel = b.dataset.v; b.classList.add('sel-g');
+    };
+  });
+  function calc() {
+    var l=parseFloat(document.getElementById('fLit').value)||0;
+    var p=parseFloat(document.getElementById('fPrice').value)||0;
+    document.getElementById('fTotal').value=Math.round(l*p*100)/100;
+  }
+  document.getElementById('fLit').oninput = calc;
+  document.getElementById('fPrice').oninput = calc;
+  document.getElementById('fSave').onclick = async function() {
+    if (!state.selFuel) { toast('กรุณาเลือกประเภทน้ำมัน','er'); return; }
+    var lit=parseFloat(document.getElementById('fLit').value)||0;
+    if (!lit) { toast('กรุณาใส่จำนวนลิตร','er'); return; }
+    await doSave('fuel',{
+      fuelType:state.selFuel,liters:lit,
+      pricePerLiter:parseFloat(document.getElementById('fPrice').value)||0,
+      total:parseFloat(document.getElementById('fTotal').value)||0,
+      note:g('fNote')
+    });
+  };
+}
+
+// ================================================================
+// FIX
+// ================================================================
+function buildFix() {
+  var opts = (state.cfg.mainTypes && state.cfg.mainTypes.length
+    ? state.cfg.mainTypes
+    : ['เปลี่ยนยางนอก','เปลี่ยนน้ำมันเครื่อง','ซ่อมเบรก','เปลี่ยนแบตเตอรี่','เช็คระยะ 10,000 km']
+  ).map(function(t){ return '<option>'+t+'</option>'; }).join('');
+  return '<div id="toast" class="tst"></div>' +
+  '<div class="card"><div class="chd">' +
+  '<div class="cico" style="background:rgba(210,153,34,.2)">🔧</div>' +
+  '<div><div class="cnm">บันทึกค่าซ่อมบำรุง</div></div>' +
+  '</div><div class="cbd">' +
+  '<div class="fr"><label class="lbl">ค่าใช้จ่าย</label><div class="iwr"><input type="number" class="inpn" id="xCost" value="0" inputmode="numeric"><span class="iu">฿</span></div></div>' +
+  '<div class="fr"><label class="lbl">ประเภทงาน</label><select class="sel" id="xType">'+opts+'</select></div>' +
+  '<div class="fr"><label class="lbl">รายละเอียด</label><textarea class="ta" id="xDet" placeholder="อธิบายงานที่ทำ..."></textarea></div>' +
+  '<div class="fr"><label class="lbl">หมายเหตุ</label><textarea class="ta" id="xNote" placeholder="(ไม่บังคับ)"></textarea></div>' +
+  '<button class="sbtn" style="background:#7a5200" onclick="(async function(){' +
+    'var cost=parseFloat(document.getElementById(\'xCost\').value)||0;' +
+    'if(!cost){toast(\'กรุณาใส่ค่าใช้จ่าย\',\'er\');return;}' +
+    'await doSave(\'maintenance\',{cost:cost,type:g(\'xType\'),detail:g(\'xDet\'),note:g(\'xNote\')});' +
+  '})()">🔧 บันทึกค่าซ่อม</button>' +
+  '</div></div>';
+}
+
+// ================================================================
+// SUPERVISOR: DAILY
+// ================================================================
+async function loadDaily() {
+  try {
+    var res = await apiPost({action:'getDailyStatus', token:state.token});
+    if (!res.ok) { document.getElementById('ct').innerHTML='<div style="color:var(--r1);padding:20px">'+res.error+'</div>'; return; }
+    var ok=res.routes.filter(function(r){return r.doneCount===5;}).length;
+    var warn=res.routes.filter(function(r){return r.doneCount>0&&r.doneCount<5;}).length;
+    var none=res.routes.filter(function(r){return r.doneCount===0;}).length;
+    var html='<div class="sgrid">' +
+      '<div class="sc"><div class="sn" style="color:var(--g1)">'+ok+'</div><div class="sl">ครบทุกจุด</div></div>' +
+      '<div class="sc"><div class="sn" style="color:var(--r1)">'+warn+'</div><div class="sl">ยังไม่ครบ</div></div>' +
+      '<div class="sc"><div class="sn">'+res.routes.length+'</div><div class="sl">สายทั้งหมด</div></div>' +
+      '<div class="sc"><div class="sn" style="color:var(--t3)">'+none+'</div><div class="sl">ยังไม่เริ่ม</div></div>' +
+      '</div>' +
+      '<div class="frow">' +
+      '<button class="fb on" onclick="filtR(this,\'all\')">ทั้งหมด</button>' +
+      '<button class="fb" onclick="filtR(this,\'warn\')">⚠️ ไม่ครบ</button>' +
+      '<button class="fb" onclick="filtR(this,\'none\')">— ยังไม่เริ่ม</button>' +
+      '</div><div id="rList">';
+    res.routes.forEach(function(r) {
+      var st=r.doneCount===5?'ok':r.doneCount===0?'none':'warn';
+      var pColor=st==='ok'?'color:var(--g1)':st==='warn'?'color:var(--o1)':'color:var(--r1)';
+      var pIco=st==='ok'?' ✓':st==='warn'?' ⚠️':' —';
+      var dots=r.checkpoints.map(function(cp){return '<div class="dot '+(cp.done?'d-ok':'d-miss')+'"></div>';}).join('');
+      var steps=r.checkpoints.map(function(cp){
+        var ico=cp.cp.includes('ที่พัก')?'🏠':cp.cp.includes('ประชุม')?'🏢':'🏪';
+        return '<div class="rst"><span class="ri">'+ico+'</span><span class="rn2">'+cp.cp+'</span>'+(cp.done?'<span class="rt2">'+cp.time+'</span>':'<span class="rm">ยังไม่บันทึก</span>')+'</div>';
+      }).join('');
+      html+='<div class="rrow" data-st="'+st+'" onclick="this.querySelector(\'.rdtl\').classList.toggle(\'open\')">' +
+        '<div class="rrt"><div><div class="rrn">'+r.routeCode+' · '+r.name+'</div><div class="rrd">'+r.vehicle+'</div></div>' +
+        '<span style="font-size:11px;font-weight:600;'+pColor+'">'+r.doneCount+'/'+r.total+pIco+'</span></div>' +
+        '<div class="dots">'+dots+'</div><div class="rdtl">'+steps+'</div></div>';
+    });
+    if (!res.routes.length) html+='<div style="text-align:center;padding:30px;color:var(--t3);font-size:13px">ไม่มีสายขายในระบบ<br>เพิ่มข้อมูลใน Tab ตั้งค่า</div>';
+    html+='</div>';
+    document.getElementById('ct').innerHTML=html;
+  } catch(e) {
+    document.getElementById('ct').innerHTML='<div style="color:var(--r1);padding:20px">โหลดไม่ได้: '+e.message+'<br><button onclick="loadDaily()" style="margin-top:8px;background:var(--b1);color:#fff;border:none;border-radius:8px;padding:8px 16px;cursor:pointer">ลองใหม่</button></div>';
+  }
+}
+function filtR(btn,type){
+  document.querySelectorAll('.fb').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  document.querySelectorAll('.rrow').forEach(function(r){r.style.display=(type==='all'||r.dataset.st===type)?'':'none';});
+}
+
+// ================================================================
+// SUPERVISOR: MONTHLY
+// ================================================================
+async function loadMonthly() {
+  try {
+    var res = await apiPost({action:'getMonthly', token:state.token});
+    if (!res.ok) { document.getElementById('ct').innerHTML='<div style="color:var(--r1);padding:20px">'+res.error+'</div>'; return; }
+    var tF=res.routes.reduce(function(s,r){return s+r.fuel;},0);
+    var tM=res.routes.reduce(function(s,r){return s+r.maintenance;},0);
+    var avgCP=res.routes.length?Math.round(res.routes.reduce(function(s,r){return s+(r.totalDays?r.cpDays/r.totalDays*100:0);},0)/res.routes.length):0;
+    var html='<div style="font-size:10px;color:var(--t3);font-family:var(--mono);margin-bottom:8px">'+res.month+'</div>' +
+      '<div class="mgrid">' +
+      '<div class="mc"><div class="mn">฿'+tF.toLocaleString()+'</div><div class="ml">ค่าน้ำมันรวม</div></div>' +
+      '<div class="mc"><div class="mn">฿'+tM.toLocaleString()+'</div><div class="ml">ค่าซ่อมรวม</div></div>' +
+      '<div class="mc"><div class="mn" style="color:var(--g1)">'+avgCP+'%</div><div class="ml">อัตราครบ CP</div></div>' +
+      '</div><div style="font-size:10px;color:var(--t3);font-family:var(--mono);margin-bottom:8px">แยกรายสาย</div>';
+    if (!res.routes.length) html+='<div style="text-align:center;padding:20px;color:var(--t3);font-size:13px">ยังไม่มีข้อมูลเดือนนี้</div>';
+    res.routes.forEach(function(r){
+      var cp=r.totalDays?Math.round(r.cpDays/r.totalDays*100):0;
+      var cc=cp>=90?'var(--g1)':cp>=70?'var(--o1)':'var(--r1)';
+      html+='<div class="mrow"><div class="mrn">'+r.routeCode+'</div><div class="mvs">' +
+        '<div><div class="mv">฿'+r.fuel.toLocaleString()+'</div><div class="mvl">น้ำมัน</div></div>' +
+        '<div><div class="mv">฿'+r.maintenance.toLocaleString()+'</div><div class="mvl">ซ่อม</div></div>' +
+        '<div><div class="mv">'+r.km.toLocaleString()+' km</div><div class="mvl">ระยะทาง</div></div>' +
+        '<div><div class="mv" style="color:'+cc+'">'+cp+'%</div><div class="mvl">CP ครบ</div></div>' +
+        '</div></div>';
+    });
+    document.getElementById('ct').innerHTML=html;
+  } catch(e) {
+    document.getElementById('ct').innerHTML='<div style="color:var(--r1);padding:20px">โหลดไม่ได้: '+e.message+'</div>';
+  }
+}
+
+// ================================================================
+// UTILS
+// ================================================================
+function g(id){ var e=document.getElementById(id); return e?(e.value||'').trim():''; }
+
+function apiPost(body) {
+  return fetch(GAS_URL, {method:'POST', body:JSON.stringify(body),
+    headers:{'Content-Type':'application/json'}}).then(function(r){return r.json();});
+}
+
+async function doSave(cat, payload) {
+  var btns = document.querySelectorAll('.sbtn');
+  btns.forEach(function(b){ b.disabled=true; });
+  try {
+    var res = await apiPost({action:'submit', token:state.token, category:cat, payload:payload});
+    toast(res.ok ? 'บันทึกสำเร็จ ✓' : (res.error||'เกิดข้อผิดพลาด'), res.ok?'ok':'er');
+  } catch(e) { toast('เชื่อมต่อไม่ได้: '+e.message,'er'); }
+  btns.forEach(function(b){ b.disabled=false; });
+}
+
+var toastTimer;
+function toast(msg,type){
+  var el=document.getElementById('toast'); if(!el)return;
+  el.textContent=msg; el.className='tst '+(type||'ok');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){el.className='tst';},3500);
+}
+</script>
+</body>
+</html>
